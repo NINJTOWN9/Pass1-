@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misión Galáctica Matemática</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Arial, sans-serif;
+color:white;
+text-align:center;
+height:100vh;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+background:black;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:-10%;
+left:-10%;
+width:120%;
+height:120%;
+background:url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=80");
+background-size:cover;
+background-position:center;
+animation:galaxia 30s linear infinite;
+z-index:-1;
+}
+
+@keyframes galaxia{
+0%{transform:scale(1);}
+50%{transform:scale(1.15);}
+100%{transform:scale(1);}
+}
+
+#game{
+width:90%;
+max-width:900px;
+background:rgba(0,0,0,.75);
+padding:25px;
+border-radius:20px;
+backdrop-filter:blur(5px);
+box-shadow:0 0 20px rgba(255,255,255,.2);
+}
+
+h1{
+margin-bottom:15px;
+}
+
+h2{
+margin:10px;
+}
+
+p{
+margin:10px;
+line-height:1.5;
+}
+
+input{
+padding:10px;
+font-size:16px;
+border:none;
+border-radius:8px;
+margin:10px;
+}
+
+button{
+padding:12px 20px;
+font-size:16px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+margin:10px;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.info{
+display:flex;
+justify-content:space-around;
+margin-bottom:20px;
+font-size:18px;
+font-weight:bold;
+}
+
+img{
+width:100%;
+max-width:500px;
+height:250px;
+object-fit:cover;
+border-radius:15px;
+margin:15px 0;
+}
+
+.victoria{
+font-size:32px;
+color:gold;
+}
+
+.derrota{
+font-size:32px;
+color:red;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<h1> Misión Galáctica Matemática </h1>
+
+<div id="pantalla">
+
+<p>
+Bienvenido astronauta.
+Tu nave quedó atrapada en la Galaxia Numérica.
+Resuelve los desafíos matemáticos para volver a la Tierra.
+</p>
+
+<input
+type="text"
+id="nombre"
+placeholder="Escribe tu nombre">
+
+<br>
+
+<button onclick="iniciarJuego()">
+Comenzar misión
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let jugador = "";
+let vidas = 3;
+let puntos = 0;
+let nivel = 0;
+
+const preguntas = [
+
+{
+planeta:"Mercurio",
+imagen:"https://picsum.photos/500/250?random=1",
+pregunta:"¿Cuánto es 8 × 7?",
+respuesta:"56"
+},
+
+{
+planeta:"Venus",
+imagen:"https://picsum.photos/500/250?random=2",
+pregunta:"¿Cuánto es 15 + 28?",
+respuesta:"43"
+},
+
+{
+planeta:"Marte",
+imagen:"https://picsum.photos/500/250?random=3",
+pregunta:"¿Cuánto es 144 ÷ 12?",
+respuesta:"12"
+},
+
+{
+planeta:"Júpiter",
+imagen:"https://picsum.photos/500/250?random=4",
+pregunta:"¿Cuánto es 32 - 17?",
+respuesta:"15"
+},
+
+{
+planeta:"Saturno",
+imagen:"https://picsum.photos/500/250?random=5",
+pregunta:"¿Cuánto es 9 × 9?",
+respuesta:"81"
+}
+
+];
+
+function iniciarJuego(){
+
+jugador =
+document.getElementById("nombre").value.trim();
+
+if(jugador === ""){
+alert("Escribe tu nombre.");
+return;
+}
+
+mostrarNivel();
+
+}
+
+function mostrarInfo(){
+
+return `
+<div class="info">
+<div>👨‍🚀 ${jugador}</div>
+<div>❤️ ${vidas}</div>
+<div>⭐ ${puntos}</div>
+</div>
+`;
+
+}
+
+function mostrarNivel(){
+
+let p = preguntas[nivel];
+
+document.getElementById("pantalla").innerHTML =
+
+mostrarInfo()
+
++
+
+`
+<h2>🪐 Planeta ${nivel + 1}: ${p.planeta}</h2>
+
+<img src="${p.imagen}">
+
+<p>${p.pregunta}</p>
+
+<input
+type="number"
+id="respuesta"
+placeholder="Tu respuesta">
+
+<br>
+
+<button onclick="verificarRespuesta()">
+Enviar respuesta
+</button>
+`;
+
+}
+
+function verificarRespuesta(){
+
+let respuestaUsuario =
+document.getElementById("respuesta").value.trim();
+
+if(
+respuestaUsuario ===
+preguntas[nivel].respuesta
+){
+
+puntos += 100;
+
+nivel++;
+
+if(nivel >= preguntas.length){
+victoria();
+}
+else{
+mostrarNivel();
+}
+
+}
+else{
+
+vidas--;
+
+if(vidas <= 0){
+gameOver();
+}
+else{
+
+alert(
+"Respuesta incorrecta. Pierdes una vida."
+);
+
+mostrarNivel();
+
+}
+
+}
+
+}
+
+function victoria(){
+
+let mensajeExtra = "";
+
+if(vidas === 3){
+
+mensajeExtra = `
+<p>
+🌟 ¡Misión perfecta!
+No perdiste ninguna vida.
+</p>
+`;
+
+}
+
+document.getElementById("pantalla").innerHTML =
+
+`
+<div class="victoria">
+🏆 MISIÓN COMPLETADA 🏆
+</div>
+
+<p>
+Felicidades ${jugador}.
+Regresaste sano y salvo a la Tierra.
+</p>
+
+<p>
+Puntuación final: ${puntos}
+</p>
+
+<p>
+Vidas restantes: ${vidas}
+</p>
+
+${mensajeExtra}
+
+<button onclick="reiniciar()">
+Jugar de nuevo
+</button>
+`;
+
+}
+
+function gameOver(){
+
+document.getElementById("pantalla").innerHTML =
+
+`
+<div class="derrota">
+💀 MISIÓN FALLIDA 💀
+</div>
+
+<p>
+Tu nave quedó perdida en el espacio.
+</p>
+
+<p>
+Puntuación obtenida: ${puntos}
+</p>
+
+<button onclick="reiniciar()">
+Intentar otra vez
+</button>
+`;
+
+}
+
+function reiniciar(){
+location.reload();
+}
+
+</script>
+
+</body>
+</html>
+```
